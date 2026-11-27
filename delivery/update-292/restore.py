@@ -1,5 +1,9 @@
 from pathlib import Path
 import subprocess,base64,hashlib
+delta=base64.b64decode(Path("delivery/update-292/final-delta.b64").read_text().strip(),validate=True)
+if hashlib.sha256(delta).hexdigest() != "9c78a0f39dcdda5e4ea7c5ea3761280a91afddf5a25fbfe400e7ad570defd138": raise SystemExit("Final delta checksum mismatch")
+delta_path=Path(".git/prefect292-final.bundle")
+delta_path.write_bytes(delta)
 parts=sorted(Path("delivery/update-292").glob("source-*.b64"))
 data=base64.b64decode("".join(p.read_text(encoding="ascii").strip() for p in parts),validate=True)
 if hashlib.sha256(data).hexdigest() != "1f247fe4efe3a8fc3c95d16f013656f4851a0b1265c03592c91bc7a1606aaef2": raise SystemExit("Source bundle checksum mismatch")
@@ -12,3 +16,10 @@ subprocess.run(["git","checkout","--detach","983353a8eba7cbf6d1091add590e5e7aef9
 actual=subprocess.check_output(["git","rev-parse","HEAD^{tree}"],text=True).strip()
 if actual != "fe7a5ba916e44c1b0f67fe436e2239518fe591ba": raise SystemExit("Reviewed source tree mismatch")
 print("Verified Prefect 2.9.2 source: 983353a8eba7cbf6d1091add590e5e7aef92c8c4",actual)
+
+subprocess.run(["git","bundle","verify",str(delta_path)],check=True)
+subprocess.run(["git","fetch",str(delta_path),"HEAD"],check=True)
+subprocess.run(["git","checkout","--detach","94ed880a4a169f93d3e9886049a7244275aad997"],check=True)
+actual=subprocess.check_output(["git","rev-parse","HEAD^{tree}"],text=True).strip()
+if actual != "aef0102f9aa7ea9a9087b3607532d85c7a846ca0": raise SystemExit("Final source tree mismatch")
+print("Final verified source: 94ed880a4a169f93d3e9886049a7244275aad997",actual)
