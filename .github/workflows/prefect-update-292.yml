@@ -78,7 +78,7 @@ jobs:
           $fingerprint = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($identity))).ToLowerInvariant()
           "PREFECT_TOOLCHAIN_KEY=$fingerprint" >> $env:GITHUB_ENV
           # Reproducible version/branding metadata date; actual provenance remains GITHUB_SHA.
-          python -B scripts/prefect/version_metadata_epoch.py --workspace "$env:GITHUB_WORKSPACE" --revision "2c73be58094f083f745e15dba8bf7da2ee98d33c" --deepen --github-env "$env:GITHUB_ENV"
+          python -B scripts/prefect/version_metadata_epoch.py --workspace "$env:GITHUB_WORKSPACE" --revision "983353a8eba7cbf6d1091add590e5e7aef92c8c4" --deepen --github-env "$env:GITHUB_ENV"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cmake --version
           cl 2>&1 | Select-Object -First 3
