@@ -1,9 +1,9 @@
 # Prefect 2.9.2.62 Windows AMS and startup build
 
-Source commit b76c430b1b344c8024c343f11f9bc942fae1ea13 on v02.09.02.62, tree 8105fd7406222e921ffe4a1d8f66bd45654b9aac.
+Source commit 7426561bd04f9737ba63eda6bf67c457c962087a on v02.09.02.62, tree 477068ab2dfa416a310f93ee329416ad285ef0d1.
 
 This branch carries a source update in the existing delivery format. In a
-fresh disposable checkout of delivery/four-materials-292, run
+fresh disposable checkout of delivery/ams-outbox-292, run
     python -B delivery/update-292/restore.py
 to load the verified base and deltas. This checks out the source in
 detached HEAD state. Create a local branch there before making changes.
@@ -15,19 +15,27 @@ This supersedes the project-row controls in AMS-LAYOUT.md for an X2D with Prefec
 
 ## Controls
 
+See [F21 – local rolls](ROLLS.md) for the current body-click action. When connected, click a slot to enter a number, or Ctrl-click to assign it to selected geometry. The four quick choices below still apply to the arrow menu.
+
 * Read each row from left to right in physical slot order. The printer supplies the two nozzle diameters. A saved snapshot is explicitly labelled until live status arrives. Empty slots keep their positions. Virtual mixes stay below the physical trays.
-* Insert the spool and wait for detection. Open the arrow to choose Generic PLA, Generic PETG, Generic TPU or Generic ASA in this order, subject to the connected nozzle and material checks. Each submenu offers swatches, a custom colour and the current colour if known. Shift-click to change only the colour of one of these materials.
-* The ellipsis and right click open the original filament actions immediately for the matched slicing preset. The arrow and the material submenus edit the physical tray. A body click assigns the matched spool to selected geometry when click assignment is enabled.
+* Insert the spool and wait for detection. Open the arrow to choose Generic PLA, Generic PETG, Generic TPU for AMS or Generic ASA in this order, subject to the connected nozzle and material checks. Each submenu offers swatches, a custom colour and the current colour if known. Shift-click to change only the colour of one of these materials.
+* The ellipsis and right click open the original filament actions immediately for the matched slicing preset. The arrow and the material submenus edit the physical tray. Ctrl-click assigns the matched spool to selected geometry when click assignment is enabled.
 * Apply the four-profile filter only to manual choices in the sidebar. The printer can report any RFID material, including Bambu Lab spools. Preserve the full preset bank for recognition, slicing and imported projects.
 * The X2D device definition disables setting nozzle information. Configure the physical hotends on the machine. RFID values come from the tag. Pending reads, empty slots, calibration and print restrictions block manual edits.
 
 ## Sync contract and porting
 
-Keep the device controls in PrefectDevicePalette.ipp together with the shared AMSMaterialsSetting.cpp material checks. A direct selection rechecks device identity, live tray and material availability after any modal warning. It calls the existing AMS command only on explicit selection. Confirmation requires matching live material and RGB on the original tray. The UI requests status, times out after 12 seconds and never queues or retries a write on reconnect.
+Keep the device controls in PrefectDevicePalette.ipp together with the shared AMSMaterialsSetting.cpp material checks. A direct selection rechecks device identity, live tray and material availability after any modal warning. It calls the existing AMS command only on explicit selection. Confirmation requires matching live material and RGB on the original tray. The UI requests status and times out after 12 seconds. It never retries an unconfirmed write.
+
+## Offline choices
+
+While disconnected, click the field or the arrow of a known tray to select the spool and colour. Use only AMS-compatible TPU. An ordinary soft TPU and the AMS material use different profiles. The small clock marks a local choice. Pick again to replace it or use “Vormerkung löschen” to cancel. These choices are held in the local Studio profile, outside 3MF files. They do not replace a slicing preset or the confirmed printer values.
+
+On reconnect the queue waits for a new LAN status from the same machine, a detected spool and an idle printer. It re-resolves settings and temperatures for the actual nozzle, checks the original physical address, and consumes one choice before attempting to send. A matching result needs no command. A conflicting spool or RFID tag cancels the choice. Both immediate and delayed writes run the normal compatibility checks. The two nozzle values are read-only, taken from printer status or its last snapshot. No queued operation sets a nozzle.
 
 Plater.cpp retains stock model preset storage, mix recipes and undo history. Its hidden slicing indices may differ from physical slot order. Only previously matched, unchanged entries may follow a slot during reconciliation. Project load, automatic sync and model assignment cannot call the palette sender. Preserve the non-destructive reconciliation branch in PresetBundle.cpp when porting.
 
-For the Windows build use STARTUP-WINDOWS.md and the normal BambuStudio_app_gui target. Run tests/prefect/device_slots_test.cpp with assertions enabled, the other Prefect tests and check_manifest.py. Test a cached and disconnected launch, then reconnect and inspect both AMS rows, mixed models, nozzle order and the ellipsis menu. Exercise the fake sender and timeout tests before an explicitly authorized live write. Never include profile or device data in a public delivery.
+For the Windows build use STARTUP-WINDOWS.md and the normal BambuStudio_app_gui target. Run tests/prefect/device_slots_test.cpp and tests/prefect/queued_ams_test.cpp with assertions enabled, the other Prefect tests and check_manifest.py. Test a cached and disconnected launch, then reconnect and inspect both AMS rows, mixed models, nozzle order and the ellipsis menu. Exercise the fake sender and timeout tests before an explicitly authorized live write. Never include profile or device data in a public delivery.
 
 # Windows editor startup
 
