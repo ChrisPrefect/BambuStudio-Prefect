@@ -1,50 +1,32 @@
 # Prefect 2.9.2.62 Windows AMS and startup build
 
-Source commit 53d63766df239643cae77ed402d8f8ca27463c55 on v02.09.02.62, tree cd26921606bdfbf87fc20a1d13c039d7ea774034.
+Source commit a58a3eed6cd3154795fa3160801c3adc06f23380 on v02.09.02.62, tree 98fe9e22db8e0488db60cdfc4b9e7f2075837066.
 
 This branch carries a source update in the existing delivery format. In a
-fresh disposable checkout of delivery/ams-layout-292, run
+fresh disposable checkout of delivery/device-palette-292, run
     python -B delivery/update-292/restore.py
 to load the verified base and deltas. This checks out the source in
 detached HEAD state. Create a local branch there before making changes.
 The same steps are used by the Windows workflow in this branch.
 
-# Project filaments and delayed AMS sync
+# LAN device palette for X2D
 
-The four columns in the Prepare sidebar show the physical tray order once
-Studio has a live status. The first two standard AMS rows have separate
-tints and text labels. Gaps stay empty. Unmatched project materials and
-mixtures remain available under the racks. Before a connection, the
-project palette stays usable without claiming a live slot.
+This supersedes the project-row controls in AMS-LAYOUT.md for an X2D with Prefect automatic filament sync enabled. Other machines retain the existing sidebar. No cloud connection or extra networking library is required.
 
-The material colour fills the closed field. The popup retains full preset
-names. Click the face to assign the material to a selected object or part,
-click its arrow to choose a different preset, Shift-click to change colour
-or right-click for filament actions. Changing a project field doesn't
-change the spool registered on the printer. Edit the physical tray on
-the Device page to change the printer's record.
+## Controls
 
-## Porting checks
+* Read each row from left to right in physical slot order. The printer supplies the two nozzle diameters. A saved snapshot is explicitly labelled until live status arrives. Empty slots keep their positions. Virtual mixes stay below the physical trays.
+* Insert the spool and wait for detection. Open the arrow, choose a compatible material and then select a swatch, keep the current colour or open the custom colour dialog. Shift-click or use the colour submenu for colour alone. Windows splits the native menu into columns. The first material profiles are Generic PLA, PETG and TPU when available.
+* The visible ellipsis and right click open the tray dialog, colour shortcut and previous filament actions. The last group applies to a matched slicing preset. A click on the body assigns a matched spool to selected geometry when click assignment is enabled. On an unselected plate it opens the chooser.
+* The X2D device definition disables setting nozzle information. Configure the physical hotends on the machine. RFID values come from the tag. Pending reads, empty slots, calibration and print restrictions block manual edits.
 
-* Keep the physical row order independent of the one-based filament IDs
-  used in the model. Check PresetBundle::sync_ams_list, the sidebar in
-  Plater.cpp, PrefectFilamentGrid.ipp and PresetComboBoxes.cpp together.
-* Keep the full preset names and the colour editor available. Check both
-  themes, warnings and the second line for multi-diameter machines.
-* Compile tests/prefect/filament_layout_test.cpp with C++17 and assertions
-  enabled. Run the existing filament sync tests as well.
-* Open a 3MF before LAN connects. Check objects, parts, paint, support,
-  multi-diameter choices and mixed materials after connection. Test missing
-  materials, two indistinguishable spools and a changed slot order. The
-  automatic path can only rebind a complete one-to-one import. A delayed
-  sync can add new physical slots and shift the virtual tail without
-  replacing existing model material IDs.
-* Use the opt-in PREFECT_STARTUP_TRACE to check startup.material events
-  for nozzle diameters in micrometres, mapped and mixed counts, object
-  assignments and clicks. Keep test profiles and traces private.
-* Recheck that a late status during loading, slicing or shutdown cannot
-  start an overlapping sync. Test a selector and incomplete tool reports.
-  Never use a print or a change to physical spool settings for this check.
+## Sync contract and porting
+
+Keep the device controls in PrefectDevicePalette.ipp together with the shared AMSMaterialsSetting.cpp material checks. A direct selection rechecks device identity, live tray and material availability after any modal warning. It calls the existing AMS command only on explicit selection. Confirmation requires matching live material and RGB on the original tray. The UI requests status, times out after 12 seconds and never queues or retries a write on reconnect.
+
+Plater.cpp retains stock model preset storage, mix recipes and undo history. Its hidden slicing indices may differ from physical slot order. Only previously matched, unchanged entries may follow a slot during reconciliation. Project load, automatic sync and model assignment cannot call the palette sender. Preserve the non-destructive reconciliation branch in PresetBundle.cpp when porting.
+
+For the Windows build use STARTUP-WINDOWS.md and the normal BambuStudio_app_gui target. Run tests/prefect/device_slots_test.cpp with assertions enabled, the other Prefect tests and check_manifest.py. Test a cached and disconnected launch, then reconnect and inspect both AMS rows, mixed models, nozzle order and the ellipsis menu. Exercise the fake sender and timeout tests before an explicitly authorized live write. Never include profile or device data in a public delivery.
 
 # Windows editor startup
 
