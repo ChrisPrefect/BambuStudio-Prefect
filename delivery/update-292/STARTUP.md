@@ -1,9 +1,9 @@
 # Prefect 2.9.2.62 Windows AMS and startup build
 
-Source commit a58a3eed6cd3154795fa3160801c3adc06f23380 on v02.09.02.62, tree 98fe9e22db8e0488db60cdfc4b9e7f2075837066.
+Source commit b76c430b1b344c8024c343f11f9bc942fae1ea13 on v02.09.02.62, tree 8105fd7406222e921ffe4a1d8f66bd45654b9aac.
 
 This branch carries a source update in the existing delivery format. In a
-fresh disposable checkout of delivery/device-palette-292, run
+fresh disposable checkout of delivery/four-materials-292, run
     python -B delivery/update-292/restore.py
 to load the verified base and deltas. This checks out the source in
 detached HEAD state. Create a local branch there before making changes.
@@ -16,8 +16,9 @@ This supersedes the project-row controls in AMS-LAYOUT.md for an X2D with Prefec
 ## Controls
 
 * Read each row from left to right in physical slot order. The printer supplies the two nozzle diameters. A saved snapshot is explicitly labelled until live status arrives. Empty slots keep their positions. Virtual mixes stay below the physical trays.
-* Insert the spool and wait for detection. Open the arrow, choose a compatible material and then select a swatch, keep the current colour or open the custom colour dialog. Shift-click or use the colour submenu for colour alone. Windows splits the native menu into columns. The first material profiles are Generic PLA, PETG and TPU when available.
-* The visible ellipsis and right click open the tray dialog, colour shortcut and previous filament actions. The last group applies to a matched slicing preset. A click on the body assigns a matched spool to selected geometry when click assignment is enabled. On an unselected plate it opens the chooser.
+* Insert the spool and wait for detection. Open the arrow to choose Generic PLA, Generic PETG, Generic TPU or Generic ASA in this order, subject to the connected nozzle and material checks. Each submenu offers swatches, a custom colour and the current colour if known. Shift-click to change only the colour of one of these materials.
+* The ellipsis and right click open the original filament actions immediately for the matched slicing preset. The arrow and the material submenus edit the physical tray. A body click assigns the matched spool to selected geometry when click assignment is enabled.
+* Apply the four-profile filter only to manual choices in the sidebar. The printer can report any RFID material, including Bambu Lab spools. Preserve the full preset bank for recognition, slicing and imported projects.
 * The X2D device definition disables setting nozzle information. Configure the physical hotends on the machine. RFID values come from the tag. Pending reads, empty slots, calibration and print restrictions block manual edits.
 
 ## Sync contract and porting
