@@ -10,7 +10,7 @@ if hashlib.sha256(data).hexdigest() != "1f247fe4efe3a8fc3c95d16f013656f4851a0b12
 bundle=Path(".git/prefect292.bundle")
 bundle.write_bytes(data)
 startup = base64.b64decode(Path("delivery/update-292/startup-delta.b64").read_text(encoding="ascii").strip(), validate=True)
-if hashlib.sha256(startup).hexdigest() != "f9fa066095806aa58198df663edc7f610903a3094433e0686f34be3f19069905":
+if hashlib.sha256(startup).hexdigest() != "fd45611c5da0e62c3bd5ef8545a5f64c8fd19ca550fc302742b77aed739de994":
     raise SystemExit("Startup delta checksum mismatch")
 startup_path = Path(".git/prefect292-startup.bundle")
 startup_path.write_bytes(startup)
@@ -31,8 +31,8 @@ print("Final verified source: 72d350b3b2c1ffca07e872211504a49fdce8893f",actual)
 
 subprocess.run(["git", "bundle", "verify", str(startup_path)], check=True)
 subprocess.run(["git", "fetch", str(startup_path), "HEAD"], check=True)
-subprocess.run(["git", "checkout", "--detach", "b1e0e9b40d94bd2101f36f2c562c3ae94bff40a4"], check=True)
+subprocess.run(["git", "checkout", "--detach", "53d63766df239643cae77ed402d8f8ca27463c55"], check=True)
 actual = subprocess.check_output(["git", "rev-parse", "HEAD^{tree}"], text=True).strip()
-if actual != "fc9467998685bc8165b2f3fa740fcd3b70f2c89c":
+if actual != "cd26921606bdfbf87fc20a1d13c039d7ea774034":
     raise SystemExit("Startup source tree mismatch")
-print("Verified Prefect startup source: b1e0e9b40d94bd2101f36f2c562c3ae94bff40a4", actual)
+print("Verified Prefect startup source: 53d63766df239643cae77ed402d8f8ca27463c55", actual)

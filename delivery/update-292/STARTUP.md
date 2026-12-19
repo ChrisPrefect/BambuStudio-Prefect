@@ -1,13 +1,50 @@
-# Prefect 2.9.2.62 Windows startup build
+# Prefect 2.9.2.62 Windows AMS and startup build
 
-Source commit b1e0e9b40d94bd2101f36f2c562c3ae94bff40a4 on v02.09.02.62, tree fc9467998685bc8165b2f3fa740fcd3b70f2c89c.
+Source commit 53d63766df239643cae77ed402d8f8ca27463c55 on v02.09.02.62, tree cd26921606bdfbf87fc20a1d13c039d7ea774034.
 
 This branch carries a source update in the existing delivery format. In a
-fresh disposable checkout of delivery/startup-292, run
+fresh disposable checkout of delivery/ams-layout-292, run
     python -B delivery/update-292/restore.py
 to load the verified base and deltas. This checks out the source in
 detached HEAD state. Create a local branch there before making changes.
 The same steps are used by the Windows workflow in this branch.
+
+# Project filaments and delayed AMS sync
+
+The four columns in the Prepare sidebar show the physical tray order once
+Studio has a live status. The first two standard AMS rows have separate
+tints and text labels. Gaps stay empty. Unmatched project materials and
+mixtures remain available under the racks. Before a connection, the
+project palette stays usable without claiming a live slot.
+
+The material colour fills the closed field. The popup retains full preset
+names. Click the face to assign the material to a selected object or part,
+click its arrow to choose a different preset, Shift-click to change colour
+or right-click for filament actions. Changing a project field doesn't
+change the spool registered on the printer. Edit the physical tray on
+the Device page to change the printer's record.
+
+## Porting checks
+
+* Keep the physical row order independent of the one-based filament IDs
+  used in the model. Check PresetBundle::sync_ams_list, the sidebar in
+  Plater.cpp, PrefectFilamentGrid.ipp and PresetComboBoxes.cpp together.
+* Keep the full preset names and the colour editor available. Check both
+  themes, warnings and the second line for multi-diameter machines.
+* Compile tests/prefect/filament_layout_test.cpp with C++17 and assertions
+  enabled. Run the existing filament sync tests as well.
+* Open a 3MF before LAN connects. Check objects, parts, paint, support,
+  multi-diameter choices and mixed materials after connection. Test missing
+  materials, two indistinguishable spools and a changed slot order. The
+  automatic path can only rebind a complete one-to-one import. A delayed
+  sync can add new physical slots and shift the virtual tail without
+  replacing existing model material IDs.
+* Use the opt-in PREFECT_STARTUP_TRACE to check startup.material events
+  for nozzle diameters in micrometres, mapped and mixed counts, object
+  assignments and clicks. Keep test profiles and traces private.
+* Recheck that a late status during loading, slicing or shutdown cannot
+  start an overlapping sync. Test a selector and incomplete tool reports.
+  Never use a print or a change to physical spool settings for this check.
 
 # Windows editor startup
 
